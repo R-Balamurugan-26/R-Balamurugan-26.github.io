@@ -135,12 +135,32 @@ a{color:inherit}button{font:inherit;color:inherit;border:0;background:none;paddi
 @media(max-width:760px){#nav{left:20px;top:12px;gap:16px}#disc{right:12px;top:10px}#pod{right:14px;bottom:14px;transform:scale(.8);transform-origin:100% 100%}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<nav id="nav" class="ui" aria-label="Sections"><a href="#about">about</a><a href="#work">work</a><a href="#contact">contact</a></nav>
+<nav id="nav" class="ui" aria-label="Sections"><a href="#about">about</a><a href="#work">work</a><a href="#music">music</a><a href="#contact">contact</a></nav>
 <button id="disc" class="ui" aria-pressed="false"><i></i><span>sound off</span></button>
 <div id="pod" role="group" aria-label="Music player"><div id="lcd"><b id="tn"></b><span id="ts">paused</span><div id="eq"></div></div>
 <div id="wheel"><button id="prev" aria-label="Previous track"><svg viewBox="0 0 12 12"><path d="M6 1v10L0 6zM12 1v10L6 6z"/></svg></button><button id="play" aria-label="Play"><svg viewBox="0 0 12 12"><path d="M2 0l10 6-10 6z"/></svg></button><button id="next" aria-label="Next track"><svg viewBox="0 0 12 12"><path d="M0 1l6 5-6 5zM6 1l6 5-6 5z"/></svg></button></div></div>
 <div id="toast" role="status"></div>
 </div></main>
+
+<style>
+#music{background:var(--clay);color:#fff6ea;padding:clamp(56px,9vh,110px) 5vw clamp(48px,8vh,90px);position:relative}
+#music h2{font:italic 400 clamp(38px,5vw,76px)/1 Instr,Georgia,serif;margin:0 0 12px;letter-spacing:-.015em}
+#music>p{margin:0 0 clamp(28px,5vh,52px);max-width:46ch;font-size:clamp(16px,1.25vw,19px)}
+#rec{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(18px,2vw,30px)}
+.rc{grid-column:span 2}.rc:nth-child(-n+2){grid-column:span 3}
+.fr{position:relative;aspect-ratio:16/9;width:100%;display:block;background:#2b1810;overflow:hidden;border-radius:10px;text-align:left}
+.fr iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.fr img{position:absolute;height:112%;width:auto;top:-6%;right:-14%;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.fr:hover img,.fr:focus-visible img{transform:translateX(-9%) rotate(80deg)}
+.fr b{position:absolute;left:7%;top:9%;width:56%;font:italic 400 clamp(26px,2.5vw,40px)/1 Instr,Georgia,serif;color:#fff6ea}
+.fr em{position:absolute;left:7%;bottom:9%;display:flex;align-items:center;gap:9px;font:14px Inter,sans-serif;font-style:normal;color:#fff6ea}
+.fr em::before{content:"";border-left:13px solid #ffd36b;border-block:8px solid #0000}
+.rc span{display:block;margin-top:10px;font-size:15px}
+body:has(#music:hover) #dot{color:#ffd36b}
+#music :focus-visible{outline-color:#ffd36b}
+@media(max-width:900px){.rc,.rc:nth-child(-n+2){grid-column:span 6}.fr b{font-size:32px}}
+</style>
+<section id="music" aria-labelledby="mh"><h2 id="mh">on repeat</h2><p>five of my favourite songs, playing from the official uploads on YouTube.</p><div id="rec"></div></section>
 <div id="ring"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.6l3.1 6.6 7.2.9-5.3 5 1.4 7.2L12 17.8l-6.4 3.5L7 14.1l-5.3-5 7.2-.9z"/></svg></div><div id="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.6l3.1 6.6 7.2.9-5.3 5 1.4 7.2L12 17.8l-6.4 3.5L7 14.1l-5.3-5 7.2-.9z"/></svg></div>
 
 <script>
@@ -249,8 +269,9 @@ function render(u){
  reveal(w2,seg(u,C0,C1));
  const d=dk>.5;['nav','disc'].forEach(i=>$(i).classList.toggle('dark',d));['dot','ring'].forEach(i=>$(i).classList.toggle('dk',d));}
 let px=0,py=0,rx=0,ry=0;
+let lt=0;
 function tick(t){
- sm+=(scrollY-sm)*(still?1:.16);if(Math.abs(scrollY-sm)<.4)sm=scrollY;
+ const dt=Math.min(200,t-lt||16);lt=t;sm+=(scrollY-sm)*(still?1:1-Math.pow(.84,dt/16.7));if(Math.abs(scrollY-sm)<.4)sm=scrollY;
  const u=sm/uh;if(u!==last){last=u;render(u)}
  if(u<Z1){if(!moved||t-moved>6000){const q=Math.floor(t/1500)%8;[[0,0],[-1,0],[0,0],[1,0],[0,0],[0,1],[0,0],[0,-1]].forEach((v,i)=>i===q&&look(...v))}
   else look((px-vw/2)/(vw/2),(py-(vh-A*.72))/(vh*.6));headStep(t)}
@@ -264,7 +285,7 @@ document.addEventListener('pointerleave',()=>{$('dot').style.opacity=$('ring').s
 
 // ---------- sections, keys, contact ----------
 const spot={'#about':R1+.15,'#work':S0+.3,'#contact':C1+.2};
-document.querySelectorAll('#nav a').forEach(a=>a.onclick=e=>{e.preventDefault();go(spot[a.hash],1);try{history.replaceState(null,'',a.hash)}catch{}});
+document.querySelectorAll('#nav a').forEach(a=>a.onclick=e=>{if(!spot[a.hash])return;e.preventDefault();go(spot[a.hash],1);try{history.replaceState(null,'',a.hash)}catch{}});
 addEventListener('hashchange',()=>spot[location.hash]&&go(spot[location.hash],1));
 $('again').onclick=()=>go(0,1);
 addEventListener('keydown',e=>{if(cur<0||e.target.closest?.('#pod'))return;if(e.key==='ArrowRight'&&cur<N-1)go(S0+(cur+1)*SW+.3,1);if(e.key==='ArrowLeft'&&cur>0)go(S0+(cur-1)*SW+.3,1)});
@@ -282,14 +303,14 @@ function kick(t){const o=ac.createOscillator(),v=ac.createGain();o.frequency.set
 const MO=[60,62,64,67,69,72,74,76],ML=[0,2,3,4,5,4,3,2,3,1,2,0,1,2,3,-1,5,6,7,6,5,4,5,3,4,2,3,1,2,1,0,-1];
 const song=new Audio();song.preload='none';let srcOf='';
 song.ontimeupdate=()=>{if(playing&&isSong())$('ts').textContent=Math.floor(song.currentTime/60)+':'+String(Math.floor(song.currentTime%60)).padStart(2,'0')};
-song.onended=()=>{tr=(tr+1)%songs;play(true)}; // songs run on, then start over
+song.onended=()=>{tr=(tr+1)%T.length;play(true)}; // then on to the synth tracks
 const isSong=()=>typeof T[tr][2]==='string';
-const T=[['night shift',.208,(s,t)=>{const c=[[50,57,60,64,65],[43,53,57,59,64],[48,55,59,62,64],[45,52,55,60,62]][(s>>4)%4],b=s%16;if(b===0||b===10)kick(t);if(b%4===2)hat(t,.1);if(b%8===4)hat(t,.24);if(b===0||b===7)c.slice(1).forEach((m,i)=>note(hz(m),t+i*.014,1.7,.07,'triangle'));if(b===0)note(hz(c[0]-12),t,1.8,.2);if([3,6,11,14].includes(b)&&(s*7)%5<3)note(hz(c[1+(s*3)%4]+12),t,.9,.07)}],
+const T=[['my song, balamurugan',0,'mysong'],['night shift',.208,(s,t)=>{const c=[[50,57,60,64,65],[43,53,57,59,64],[48,55,59,62,64],[45,52,55,60,62]][(s>>4)%4],b=s%16;if(b===0||b===10)kick(t);if(b%4===2)hat(t,.1);if(b%8===4)hat(t,.24);if(b===0||b===7)c.slice(1).forEach((m,i)=>note(hz(m),t+i*.014,1.7,.07,'triangle'));if(b===0)note(hz(c[0]-12),t,1.8,.2);if([3,6,11,14].includes(b)&&(s*7)%5<3)note(hz(c[1+(s*3)%4]+12),t,.9,.07)}],
  ['seven swaras',.27,(s,t)=>{if(s%16===0){note(hz(48),t,4.4,.11,'triangle');note(hz(55),t+.5,3.8,.07,'triangle')}const m=ML[s%32];if(m>=0){note(hz(MO[m]),t,1.3,.16,'triangle');note(hz(MO[m]+12),t,.6,.04)}if(s%8===0)kick(t);if(s%8===5)hat(t,.07)}],
  ['first render',.16,(s,t)=>{const c=[[57,60,64,69],[53,57,60,65],[48,55,60,64],[55,59,62,67]][(s>>4)%4];note(hz(c[[0,1,2,3,2,1,3,2][s%8]]+12),t,.55,.09,'triangle');if(s%16===0){note(hz(c[0]-12),t,2.4,.17);c.forEach(m=>note(hz(m),t,2.3,.03,'sawtooth'))}if(s%8===0)kick(t);if(s%4===2)hat(t,.06)}]];
 const songs=T.filter(t=>typeof t[2]==='string').length;
 function sched(){while(nt<ac.currentTime+.25){T[tr][2](step++,nt);nt+=T[tr][1]}}
-function play(v){playing=v;clearInterval(timer);if(v){boot();on=true;if(isSong()){if(srcOf!==T[tr][2]){srcOf=T[tr][2];song.src=srcOf+'.mp3'}song.play().catch(e=>{if(e.name!=='AbortError'){playing=false;ui()}})}else{song.pause();nt=ac.currentTime+.06;step=0;timer=setInterval(sched,60);sched()}}else{song.pause();eqs.forEach(s=>s.style.height='20%')}ui()}
+function play(v){playing=v;if(v)document.querySelectorAll('div.fr').forEach(d=>d.replaceWith(d._b));clearInterval(timer);if(v){boot();on=true;if(isSong()){if(srcOf!==T[tr][2]){srcOf=T[tr][2];song.src=srcOf+'.mp3'}song.play().catch(e=>{if(e.name!=='AbortError'){playing=false;ui()}})}else{song.pause();nt=ac.currentTime+.06;step=0;timer=setInterval(sched,60);sched()}}else{song.pause();eqs.forEach(s=>s.style.height='20%')}ui()}
 function ui(){if($('tn').dataset.t!==T[tr][0]){const n=T[tr][0],b=$('tn');b.dataset.t=n;const long=n.length>12;b.classList.toggle('run',long&&!still);b.style.animationDuration=n.length*.32+'s';b.innerHTML=long&&!still?'<u></u><u aria-hidden="true"></u>':'<u></u>';[...b.children].forEach(u=>u.textContent=n)}
  $('ts').textContent=playing?'playing':'paused';$('play').setAttribute('aria-label',playing?'Pause':'Play');$('play').innerHTML=playing?'<svg viewBox="0 0 12 12"><path d="M1 0h4v12H1zM7 0h4v12H7z"/></svg>':'<svg viewBox="0 0 12 12"><path d="M2 0l10 6-10 6z"/></svg>';$('disc').classList.toggle('on',on);$('disc').setAttribute('aria-pressed',on);$('disc').lastElementChild.textContent=on?'sound on':'sound off'}
 function sfx(f,g,type='sine'){if(on&&ac)note(f,ac.currentTime,.09,g,type)}
@@ -297,6 +318,13 @@ $('play').onclick=()=>play(!playing);
 $('disc').onclick=()=>{on=!on;if(on)play(true);else play(false)};
 for(const[i,d]of[['prev',-1],['next',1]])$(i).onclick=()=>{tr=(tr+d+T.length)%T.length;play(true)};
 ui();
+
+// ---------- favourites, streamed from the official YouTube uploads ----------
+const RC=[['99 problems','Hugo','eEAfcMbVsO0'],['ey inge paaru','Anirudh Ravichander, Velai Illa Pattadhaari','svHICCAeZ9I'],['last seven minutes','Sai Abhyankkar, Dude','GHwu6SqVa-s'],['the metro proposal','Sai Abhyankkar, Dude','gtTjNSeNwDg'],['alaakaa loovaa, unplugged','Sai Abhyankkar, OM','zIxY0L03cFM']];
+$('rec').innerHTML=RC.map((c,i)=>`<div class="rc"><button class="fr" data-i="${i}" aria-label="Play ${c[0]} by ${c[1]}"><img src="s_vinyl.webp" alt="" loading="lazy"><b>${c[0]}</b><em>play</em></button><span>${c[1]}</span></div>`).join('');
+$('rec').onclick=e=>{const b=e.target.closest('button.fr');if(!b)return;if(playing)play(false);
+ document.querySelectorAll('div.fr').forEach(d=>d.replaceWith(d._b)); // one at a time
+ const d=document.createElement('div'),f=document.createElement('iframe'),c=RC[b.dataset.i];d.className='fr';d._b=b;f.title=c[0]+' by '+c[1];f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.referrerPolicy='strict-origin-when-cross-origin';f.src='https://www.youtube-nocookie.com/embed/'+c[2]+'?autoplay=1&rel=0';d.append(f);b.replaceWith(d)};
 
 addEventListener('resize',size);addEventListener('load',size);document.fonts?.ready.then(()=>{if(!dropped)last=-1});
 size();if(spot[location.hash])go(spot[location.hash],1);sm=scrollY;requestAnimationFrame(tick);
